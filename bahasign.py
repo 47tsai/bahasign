@@ -170,6 +170,11 @@ def sign_in():
 
         raise SignInError(f"巴哈姆特回報：{error_message}")
 
+    # 成功要有正向證據：回傳需帶非空 data（正常含連續天數 days）。
+    # 空物件／無 data 視為 API 異常，不判成功（2026-12-18 收緊假陽性）。
+    data = payload.get("data")
+    if not isinstance(data, dict) or not data:
+        raise SignInError("簽到 API 回傳無成功證據（缺 data），不判成功")
     return "success", extract_days(payload)
 
 
